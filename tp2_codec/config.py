@@ -25,6 +25,6 @@ LISTA_TESTE = _procurar('teste.txt')
 
 # Pipeline usada por omissão no encode/decode (a API). Mudem para o número da
 # pipeline vencedora DEPOIS de a escolherem na metade de desenvolvimento.
-PIPELINE_FINAL = 1
+PIPELINE_FINAL = 4
 
 BITS_AMOSTRA = 12   # resolução das amostras (formato 212)

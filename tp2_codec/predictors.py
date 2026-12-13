@@ -74,7 +74,7 @@ class PreditorAdaptativoBloco(Preditor):
         tamanho_bloco, ordens (ex.: (0,1,2) ou (0,1,2,3,4)).
     '''
 
-    def __init__(self, tamanho_bloco=256, ordens=(0, 1, 2, 3, 4)):
+    def __init__(self, tamanho_bloco=32, ordens=(0, 1, 2)):
         assert all(o in COEF for o in ordens) and len(ordens) <= 8
         self.tamanho_bloco = tamanho_bloco
         self.ordens = tuple(ordens)

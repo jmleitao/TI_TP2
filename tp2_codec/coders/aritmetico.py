@@ -150,7 +150,7 @@ class _Descodificador:
 class AritmeticoAdaptativo(Codificador):
     nome = 'Aritmético adaptativo com contexto'
 
-    def __init__(self, n_contextos=8, incremento=24):
+    def __init__(self, n_contextos=8, incremento=8):
         self.n_contextos = n_contextos
         self.incremento = incremento
 
