@@ -1,5 +1,6 @@
 # Ficheiros temporários do Python
 __pycache__/
+.pytest_cache/
 *.py[cod]
 
 # Ambientes virtuais
