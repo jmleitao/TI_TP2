@@ -188,7 +188,7 @@ def huffman_encode_lossless(values):
     incluído em len(bytes_comprimidos); contabiliza-o separadamente na avaliação.
     """
     from collections import Counter
-    from huffmancodec import HuffmanCodec, _EOF
+    from Old.Code.huffmancodec import HuffmanCodec, _EOF
 
     symbols = [int(v) for v in np.asarray(values).ravel()]
     if not symbols:

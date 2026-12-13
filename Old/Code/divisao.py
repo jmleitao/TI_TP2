@@ -199,15 +199,6 @@ def analise(pasta_dataset, nomes_dev):
         H_pares = entropia(pares, np.unique(pares)) / 2
         print(f'Pares de amostras: H(X1,X2)/2 = {H_pares:.4f} bits/amostra')
 
-        # 2b) Entropia condicional H(X_n | X_{n-1}) (pares sobrepostos,
-        #     por registo). Com e sem correção de Miller-Madow.
-        ant = np.concatenate([pares_consecutivos(r[d])[0] for r in registos])
-        atu = np.concatenate([pares_consecutivos(r[d])[1] for r in registos])
-        Hc = entropia_condicional(ant, atu)
-        Hc_mm = entropia_condicional(ant, atu, miller_madow=True)
-        print(f'H(X_n | X_n-1) = {Hc:.4f} bits/amostra  '
-              f'(com Miller-Madow: {Hc_mm:.4f})')
-
         # 3) Predição: entropia do erro de predição (por registo, sem
         #    misturar o fim de um registo com o início do seguinte)
         for ordem in (1, 2):

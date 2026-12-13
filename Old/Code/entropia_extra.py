@@ -8,7 +8,7 @@ Uso (a partir da pasta Code/):  python entropia_extra.py
 """
 from pathlib import Path
 import numpy as np
-from main import ler_registo
+from Old.Code.main import ler_registo
 
 
 def entropia_empirica(simbolos, miller_madow=False):
