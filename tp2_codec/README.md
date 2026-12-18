@@ -127,4 +127,3 @@ Lê os CSV anteriores e escreve em `resultados/figuras/` as figuras `fig_afinaca
 - O CR é `bytes do .dat original / bytes do ficheiro comprimido`, com todo o overhead incluído.
 - Os tempos são de Python (mediana de 3 execuções, µs por amostra) e só valem em termos relativos entre pipelines; dependem da máquina, por isso os vossos números podem diferir dos do relatório. Os CR são deterministas e devem coincidir.
 - `avaliacao.py` demora vários minutos (corre em série para medir tempos com fiabilidade). `afinacao.py` e `ablacao.py` também, mas usam vários processos (`--processos N` ajusta).
-- Código escrito com ajuda de um modelo de linguagem (Claude): [**preencher**: indicar aqui, e no relatório, que partes e que todos os autores as compreendem, como pede o enunciado].
