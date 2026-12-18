@@ -10,13 +10,16 @@ Uso (primeiro SÓ desenvolvimento!):
 '''
 import argparse
 import csv
+import os
 import statistics
+import tempfile
 import time
 import tracemalloc
 from pathlib import Path
 
 from common import dat_para_derivacoes, derivacoes_para_dat
 from config import LISTA_DESENVOLVIMENTO, LISTA_TESTE, PASTA_DATASET, resultado
+from api import Decode, Encode
 from pipelines import PIPELINES
 
 CAMPOS = ['pipeline', 'registo', 'bytes_orig', 'bytes_comp', 'cr',
@@ -45,8 +48,19 @@ def medir_registo(pipeline, caminho, repeticoes=3):
     pico = tracemalloc.get_traced_memory()[1]
     tracemalloc.stop()
 
-    return {'bytes_orig': len(dados), 'bytes_comp': len(comprimido),
-            'cr': len(dados) / len(comprimido),
+    # CR sobre FICHEIROS REAIS: Encode -> ficheiro .cmp, Decode -> ficheiro .dat, e só depois
+    # se medem os tamanhos em disco (original e comprimido), como pede o enunciado.
+    with tempfile.TemporaryDirectory() as tmp:
+        f_cmp, f_rec = Path(tmp) / 'a.cmp', Path(tmp) / 'a.dat'
+        Encode(caminho, f_cmp, pipeline.id)
+        assert f_cmp.read_bytes()[0] == pipeline.id, 'caiu no modo de recurso (zlib)'
+        Decode(f_cmp, f_rec)
+        assert f_rec.read_bytes() == Path(caminho).read_bytes(), f'{pipeline.nome}: {caminho}'
+        bytes_orig = os.path.getsize(caminho)
+        bytes_comp = os.path.getsize(f_cmp)
+
+    return {'bytes_orig': bytes_orig, 'bytes_comp': bytes_comp,
+            'cr': bytes_orig / bytes_comp,
             't_enc_us_amostra': statistics.median(t_enc) * 1e6 / n_amostras,
             't_dec_us_amostra': statistics.median(t_dec) * 1e6 / n_amostras,
             'mem_pico_kb': pico / 1024}

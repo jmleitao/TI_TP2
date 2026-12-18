@@ -35,7 +35,7 @@ from pathlib import Path
 import coders.golomb_rice as golomb
 from coders.aritmetico import AritmeticoAdaptativo
 from coders.golomb_rice import GolombRice
-from common import dat_para_derivacoes, derivacoes_para_dat
+from common import dat_para_derivacoes, derivacoes_para_dat, tamanho_via_ficheiro
 from config import LISTA_DESENVOLVIMENTO, PASTA_DATASET, resultado
 from pipelines import Pipeline
 from predictors import PreditorAdaptativoBloco
@@ -53,7 +53,7 @@ def _tamanho(args):
     caminho, cfg = args
     dados = Path(caminho).read_bytes()
     d0, d1 = dat_para_derivacoes(dados)
-    return len(dados), len(_construir(cfg).codificar(d0, d1))
+    return os.path.getsize(caminho), tamanho_via_ficheiro(_construir(cfg).codificar(d0, d1))
 
 
 def _verificar(args):

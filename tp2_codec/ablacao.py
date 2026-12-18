@@ -34,7 +34,7 @@ import numpy as np
 
 from coders.aritmetico import AritmeticoAdaptativo
 from coders.golomb_rice import GolombRice
-from common import dat_para_derivacoes, derivacoes_para_dat, desempacotar
+from common import dat_para_derivacoes, derivacoes_para_dat, desempacotar, tamanho_via_ficheiro
 from config import LISTA_DESENVOLVIMENTO, LISTA_TESTE, PASTA_DATASET, resultado
 from estatistica import comparar_par
 from pipelines import Pipeline
@@ -65,7 +65,8 @@ def _medir(args):
             assert derivacoes_para_dat(r0, r1) == dados, chave
         _, _, laterais, corpos = desempacotar(comprimido)
         lateral, corpo = sum(map(len, laterais)), sum(map(len, corpos))
-        out[chave] = (len(dados), len(comprimido), len(comprimido) - lateral - corpo,
+        n_comp = tamanho_via_ficheiro(comprimido)      # tamanho do ficheiro .cmp em disco
+        out[chave] = (os.path.getsize(caminho), n_comp, n_comp - lateral - corpo,
                       lateral, corpo)
     return out
 

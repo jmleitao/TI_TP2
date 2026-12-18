@@ -20,14 +20,15 @@ Escreve baselines_<conjunto>.csv (CR por registo).
 import argparse
 import bz2
 import csv
-import io
+import os
+import tempfile
 import lzma
 import zlib
 from pathlib import Path
 
 import numpy as np
 
-from common import dat_para_derivacoes
+from common import dat_para_derivacoes, tamanho_via_ficheiro
 from config import LISTA_DESENVOLVIMENTO, LISTA_TESTE, PASTA_DATASET, PIPELINE_FINAL, resultado
 from estatistica import comparar_par
 from pipelines import PIPELINES
@@ -37,9 +38,13 @@ def comprimir_flac(sf, d0, d1):
     '''Tamanho (bytes) do FLAC de 2 canais de 16 bits (a taxa nominal não afeta a compressão).
     Inclui os cabeçalhos do ficheiro FLAC, tal como o nosso codec inclui os seus.'''
     amostras = np.column_stack([d0, d1]).astype('int16')
-    buf = io.BytesIO()
-    sf.write(buf, amostras, 8000, format='FLAC', subtype='PCM_16')
-    return len(buf.getvalue())
+    fd, caminho = tempfile.mkstemp(suffix='.flac')
+    os.close(fd)
+    try:
+        sf.write(caminho, amostras, 8000, format='FLAC', subtype='PCM_16')
+        return os.path.getsize(caminho)           # tamanho do ficheiro .flac em disco
+    finally:
+        os.remove(caminho)
 
 
 def main():
@@ -61,12 +66,12 @@ def main():
             print('(sem o módulo soundfile o FLAC fica de fora: pip install soundfile; '
                   'ou usem --sem-flac para não ver este aviso)')
 
-    metodos = {'gzip (.dat)': lambda b, i: len(zlib.compress(b, 9)),
-               'bzip2 (.dat)': lambda b, i: len(bz2.compress(b, 9)),
-               'LZMA (.dat)': lambda b, i: len(lzma.compress(b, preset=9)),
-               'gzip (int16)': lambda b, i: len(zlib.compress(i, 9)),
-               'bzip2 (int16)': lambda b, i: len(bz2.compress(i, 9)),
-               'LZMA (int16)': lambda b, i: len(lzma.compress(i, preset=9))}
+    metodos = {'gzip (.dat)': lambda b, i: zlib.compress(b, 9),
+               'bzip2 (.dat)': lambda b, i: bz2.compress(b, 9),
+               'LZMA (.dat)': lambda b, i: lzma.compress(b, preset=9),
+               'gzip (int16)': lambda b, i: zlib.compress(i, 9),
+               'bzip2 (int16)': lambda b, i: bz2.compress(i, 9),
+               'LZMA (int16)': lambda b, i: lzma.compress(i, preset=9)}
     codec = PIPELINES[PIPELINE_FINAL]
     nome_codec = f'P{PIPELINE_FINAL} (o vosso codec)'
     cr = {m: [] for m in [nome_codec, *metodos]}
@@ -77,11 +82,12 @@ def main():
         dados = (Path(a.dataset) / (n + '.dat')).read_bytes()
         d0, d1 = dat_para_derivacoes(dados)
         pcm = np.column_stack([d0, d1]).astype('<i2').tobytes()
-        cr[nome_codec].append(len(dados) / len(codec.codificar(d0, d1)))
+        orig = os.path.getsize(Path(a.dataset) / (n + '.dat'))      # tamanho do ficheiro original
+        cr[nome_codec].append(orig / tamanho_via_ficheiro(codec.codificar(d0, d1)))
         for m, f in metodos.items():
-            cr[m].append(len(dados) / f(dados, pcm))
+            cr[m].append(orig / tamanho_via_ficheiro(f(dados, pcm)))
         if sf:
-            cr['FLAC'].append(len(dados) / comprimir_flac(sf, d0, d1))
+            cr['FLAC'].append(orig / comprimir_flac(sf, d0, d1))
 
     print(f'\n{len(nomes)} registos ({a.conjunto}). CR = bytes do .dat / bytes comprimidos.')
     print(f'{"método":<26}{"CR média":>9}{"dp":>7}{"Δ vs codec":>12}{"p (Bonf.)":>11}'

@@ -143,3 +143,18 @@ def desempacotar(dados):
         else:
             corpos.append(bytes(dados[pos:]))
     return id_pipeline, n, laterais, corpos
+
+
+def tamanho_via_ficheiro(dados):
+    '''Escreve `dados` (bytes comprimidos) num ficheiro temporário e devolve o tamanho
+    DESSE FICHEIRO em disco. É a forma de medir o CR que o enunciado pede: sobre ficheiros
+    reais (original e comprimido), nunca sobre arrays em memória.'''
+    import os
+    import tempfile
+    fd, caminho = tempfile.mkstemp(suffix='.cmp')
+    try:
+        with os.fdopen(fd, 'wb') as f:
+            f.write(dados)
+        return os.path.getsize(caminho)
+    finally:
+        os.remove(caminho)
