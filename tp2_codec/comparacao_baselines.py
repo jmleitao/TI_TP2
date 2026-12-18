@@ -28,7 +28,7 @@ from pathlib import Path
 import numpy as np
 
 from common import dat_para_derivacoes
-from config import LISTA_DESENVOLVIMENTO, LISTA_TESTE, PASTA_DATASET, PIPELINE_FINAL
+from config import LISTA_DESENVOLVIMENTO, LISTA_TESTE, PASTA_DATASET, PIPELINE_FINAL, resultado
 from estatistica import comparar_par
 from pipelines import PIPELINES
 
@@ -100,7 +100,7 @@ def main():
     print('\nΔ vs codec = CR do método - CR do codec (negativo: o método comprime menos).'
           '\nEfeito: d de Cohen (t) ou r bisserial (Wilcoxon), calculado como codec - método.')
 
-    saida = f'baselines_{a.conjunto}.csv'
+    saida = resultado(f'baselines_{a.conjunto}.csv')
     with open(saida, 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['registo', *cr])

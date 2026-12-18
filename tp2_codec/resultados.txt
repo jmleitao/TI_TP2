@@ -1,0 +1,171 @@
+1) python avaliacao.py --conjunto desenvolvimento --pipelines 1 2 3 4
+
+P1: Fixo(ordem 2) + Golomb-Rice(k adaptativo)                          CR média = 2.230
+P2: Fixo(ordem 2) + LZ77+Huffman                                       CR média = 2.214
+P3: AdaptativoBloco(32) + Golomb-Rice(k adaptativo)                    CR média = 2.306
+P4: AdaptativoBloco(32) + Aritmético adaptativo com contexto           CR média = 2.499
+CSV escrito em resultados_desenvolvimento.csv
+
+2) python resumo.py resultados_desenvolvimento.csv
+
+pipe   CR média  CR global  B/registo  enc µs/am  dec µs/am   mem KB
+P1        2.230      2.221       6916       2.79       3.90      420
+P2        2.214      2.203       6973       3.31       5.19     1029
+P3        2.306      2.293       6699       4.95       3.73      425
+P4        2.499      2.486       6180      12.59      13.85      424
+
+84 registos. CR média = média dos CR por registo; CR global = bytes totais originais / bytes totais comprimidos.
+
+3) python estatistica.py resultados_desenvolvimento.csv
+
+84 registos, pipelines [1, 2, 3, 4]
+  P1: CR média = 2.230  (dp 0.162)
+  P2: CR média = 2.214  (dp 0.188)
+  P3: CR média = 2.306  (dp 0.185)
+  P4: CR média = 2.499  (dp 0.218)
+Friedman: chi2 = 222.30, p = 6.39e-48
+  P1 vs P2: dif = +0.0164 | normalidade p = 4.75e-16 -> Wilcoxon | p = 1.31e-10 (Bonferroni 7.83e-10) | r bisserial = +0.81
+  P1 vs P3: dif = -0.0755 | normalidade p = 0.169 -> t emparelhado | p = 5.12e-24 (Bonferroni 3.07e-23) | d de Cohen = -1.55
+  P1 vs P4: dif = -0.2695 | normalidade p = 4.61e-09 -> Wilcoxon | p = 1.71e-15 (Bonferroni 1.03e-14) | r bisserial = -1.00
+  P2 vs P3: dif = -0.0919 | normalidade p = 1.98e-05 -> Wilcoxon | p = 2.05e-13 (Bonferroni 1.23e-12) | r bisserial = -0.92
+  P2 vs P4: dif = -0.2859 | normalidade p = 0.0504 -> t emparelhado | p = 2.73e-58 (Bonferroni 1.64e-57) | d de Cohen = -4.66
+  P3 vs P4: dif = -0.1940 | normalidade p = 3.88e-13 -> Wilcoxon | p = 1.71e-15 (Bonferroni 1.03e-14) | r bisserial = -1.00
+
+
+Parte do ponto 8	Onde está	Estado
+Implementar as pipelines de compressão e descompressão	pipelines.py, predictors.py, coders/	Feito
+Analisar o desempenho (CR e custo)	avaliacao.py e resumo.py	Feito em desenvolvimento
+Avaliar a significância estatística	estatistica.py	Feito em desenvolvimento
+
+
+4) python afinacao.py --alvo p4
+
+84 registos de desenvolvimento | 7 processos | alvo p4
+
+--- A: aritmético ---
+        nc         inc        CR  CR meia A  CR meia B
+         1           8    2.3892     2.3721     2.4062
+         1          16    2.3915     2.3724     2.4107
+         1          24    2.3927     2.3724     2.4131
+         1          32    2.3937     2.3722     2.4152
+         1          64    2.3950     2.3713     2.4187
+         4           8    2.4033     2.3775     2.4291
+         4          16    2.4032     2.3773     2.4291
+         4          24    2.4027     2.3767     2.4286
+         4          32    2.4020     2.3761     2.4279
+         4          64    2.3998     2.3739     2.4258
+         8           8    2.4448     2.4200     2.4697
+         8          16    2.4440     2.4190     2.4689
+         8          24    2.4424     2.4174     2.4673
+         8          32    2.4410     2.4160     2.4660
+         8          64    2.4368     2.4119     2.4618
+        12           8    2.4444     2.4196     2.4693
+        12          16    2.4435     2.4185     2.4685
+        12          24    2.4418     2.4168     2.4668
+        12          32    2.4404     2.4154     2.4655
+        12          64    2.4361     2.4112     2.4611
+        16           8    2.4444     2.4196     2.4693
+        16          16    2.4435     2.4185     2.4685
+        16          24    2.4418     2.4168     2.4668
+        16          32    2.4404     2.4154     2.4655
+        16          64    2.4361     2.4112     2.4611
+Melhor: nc=8 inc=8  (CR 2.4448) | estável nas duas metades: sim
+
+--- B: preditor adaptativo ---
+        tb      ordens        CR  CR meia A  CR meia B
+        64   (0, 1, 2)    2.4929     2.4704     2.5154
+        64  (0, 1, 2, 3, 4)    2.4583     2.4337     2.4829
+       128   (0, 1, 2)    2.4734     2.4501     2.4966
+       128  (0, 1, 2, 3, 4)    2.4558     2.4297     2.4819
+       256   (0, 1, 2)    2.4567     2.4341     2.4793
+       256  (0, 1, 2, 3, 4)    2.4448     2.4200     2.4697
+       512   (0, 1, 2)    2.4554     2.4341     2.4766
+       512  (0, 1, 2, 3, 4)    2.4478     2.4241     2.4714
+      1024   (0, 1, 2)    2.4554     2.4330     2.4778
+      1024  (0, 1, 2, 3, 4)    2.4491     2.4250     2.4732
+Melhor: tb=64 ordens=(0, 1, 2)  (CR 2.4929) | estável nas duas metades: sim
+
+=== Configuração final (ida e volta verificada em todos os registos: OK)
+  nc=8, inc=8, tb=64, ordens=(0, 1, 2)
+CSV escrito em afinacao_p4.csv
+
+5) python ablacao.py --conjunto desenvolvimento
+
+84 registos (desenvolvimento) | 7 processos | 7 variantes (ida e volta verificada nos 5 primeiros)
+
+    variante                             CR     ΔCR     Δ%  p (Bonf.)     teste   efeito  cabeç. lateral   corpo  CR s/ovh
+V0  completa (P4)                     2.499  +0.000   +0.0          -         -        -     7.0    80.0    6093     2.536
+V1  sem adaptação (ordem 2 fixa)      2.434  -0.065   -2.6    1.1e-21 t emparel    +1.46     7.0     0.0    6333     2.437
+V2  sem predição (ordem 0)            1.543  -0.956  -38.3      1e-14  Wilcoxon    +1.00     7.0     0.0   10033     1.544
+V3  predição de ordem 1               2.465  -0.034   -1.4    8.6e-09  Wilcoxon    +0.76     7.0     0.0    6267     2.468
+V4  sem contexto (1 contexto)         2.439  -0.061   -2.4    2.6e-14  Wilcoxon    +0.99     7.0    80.0    6238     2.473
+V5  sem aritmético (Golomb-Rice)      2.306  -0.194   -7.8      1e-14  Wilcoxon    +1.00     7.0    80.0    6612     2.336
+V6  com ordens 3 e 4                  2.469  -0.031   -1.2    4.2e-37 t emparel    +2.52     7.0   120.0    6129     2.521
+
+ΔCR = CR(variante) - CR(completa): negativo = a variante é pior, logo a etapa retirada/trocada ajudava.
+Efeito (d de Cohen no teste t, r bisserial no Wilcoxon), calculado como completa - variante: positivo = a completa é melhor.
+cabeç./lateral/corpo = bytes por registo (média); CR s/ovh = CR sem cabeçalho nem informação lateral.
+CSV escrito em ablacao_desenvolvimento.csv
+
+6) python avaliacao.py --conjunto teste --pipelines 4
+
+P4: AdaptativoBloco(32) + Aritmético adaptativo com contexto           CR média = 2.494
+CSV escrito em resultados_teste.csv
+
+7) python resumo.py resultados_teste.csv
+
+pipe   CR média  CR global  B/registo  enc µs/am  dec µs/am   mem KB
+P4        2.494      2.488       6173      13.42      14.14      415
+
+84 registos. CR média = média dos CR por registo; CR global = bytes totais originais / bytes totais comprimidos.
+
+
+VALORES FINAIS
+
+Avaliação:
+
+P1: Fixo(ordem 2) + Golomb-Rice(k adaptativo)                          CR média = 2.230
+P2: Fixo(ordem 2) + LZ77+Huffman                                       CR média = 2.214
+P3: AdaptativoBloco(32) + Golomb-Rice(k adaptativo)                    CR média = 2.306
+P4: AdaptativoBloco(32) + Aritmético adaptativo com contexto           CR média = 2.499
+CSV escrito em resultados_desenvolvimento.csv
+
+Resumo:
+
+pipe   CR média  CR global  B/registo  enc µs/am  dec µs/am   mem KB
+P1        2.230      2.221       6916       3.28       4.50      420
+P2        2.214      2.203       6973       3.45       5.86     1029
+P3        2.306      2.293       6699       5.57       4.26      425
+P4        2.499      2.486       6180      13.26      13.81      424
+
+84 registos. CR média = média dos CR por registo; CR global = bytes totais originais / bytes totais comprimidos.
+
+Estatística
+
+84 registos, pipelines [1, 2, 3, 4]
+  P1: CR média = 2.230  (dp 0.162)
+  P2: CR média = 2.214  (dp 0.188)
+  P3: CR média = 2.306  (dp 0.185)
+  P4: CR média = 2.499  (dp 0.218)
+Friedman: chi2 = 222.30, p = 6.39e-48
+  P1 vs P2: dif = +0.0164 | normalidade p = 4.75e-16 -> Wilcoxon | p = 1.31e-10 (Bonferroni 7.83e-10) | r bisserial = +0.81
+  P1 vs P3: dif = -0.0755 | normalidade p = 0.169 -> t emparelhado | p = 5.12e-24 (Bonferroni 3.07e-23) | d de Cohen = -1.55
+  P1 vs P4: dif = -0.2695 | normalidade p = 4.61e-09 -> Wilcoxon | p = 1.71e-15 (Bonferroni 1.03e-14) | r bisserial = -1.00
+  P2 vs P3: dif = -0.0919 | normalidade p = 1.98e-05 -> Wilcoxon | p = 2.05e-13 (Bonferroni 1.23e-12) | r bisserial = -0.92
+  P2 vs P4: dif = -0.2859 | normalidade p = 0.0504 -> t emparelhado | p = 2.73e-58 (Bonferroni 1.64e-57) | d de Cohen = -4.66
+  P3 vs P4: dif = -0.1940 | normalidade p = 3.88e-13 -> Wilcoxon | p = 1.71e-15 (Bonferroni 1.03e-14) | r bisserial = -1.00
+
+84 registos (teste). CR = bytes do .dat / bytes comprimidos.
+método                     CR média     dp  Δ vs codec  p (Bonf.)      teste   efeito
+P4 (o vosso codec)            2.494  0.117           -          -          -        -
+gzip (.dat)                   1.267  0.071      -1.227    1.4e-99 t emparelh   +15.30
+bzip2 (.dat)                  1.390  0.149      -1.104    9.3e-87 t emparelh   +10.70
+LZMA (.dat)                   1.668  0.120      -0.826    1.1e-95 t emparelh   +13.73
+gzip (int16)                  1.198  0.073      -1.296   3.5e-105 t emparelh   +17.89
+bzip2 (int16)                 1.493  0.143      -1.001    1.5e-86 t emparelh   +10.64
+LZMA (int16)                  1.696  0.120      -0.798   8.9e-100 t emparelh   +15.39
+FLAC                          2.365  0.098      -0.129    3.5e-29 t emparelh    +1.94
+
+Δ vs codec = CR do método - CR do codec (negativo: o método comprime menos).
+Efeito: d de Cohen (t) ou r bisserial (Wilcoxon), calculado como codec - método.
+CSV escrito em baselines_teste.csv

@@ -36,7 +36,7 @@ import coders.golomb_rice as golomb
 from coders.aritmetico import AritmeticoAdaptativo
 from coders.golomb_rice import GolombRice
 from common import dat_para_derivacoes, derivacoes_para_dat
-from config import LISTA_DESENVOLVIMENTO, PASTA_DATASET
+from config import LISTA_DESENVOLVIMENTO, PASTA_DATASET, resultado
 from pipelines import Pipeline
 from predictors import PreditorAdaptativoBloco
 
@@ -148,7 +148,7 @@ def main():
           'OK)' if ok else 'FALHOU!) ===')
     chaves = ['nc', 'inc', 'tb', 'ordens'] if a.alvo == 'p4' else ['reset', 'tb', 'ordens']
     print('  ' + ', '.join(f'{k}={base[k]}' for k in chaves))
-    saida = f'afinacao_{a.alvo}.csv'
+    saida = resultado(f'afinacao_{a.alvo}.csv')
     campos = ['etapa', 'alvo', 'tb', 'ordens', 'nc', 'inc', 'reset', 'cr', 'cr_A', 'cr_B']
     with open(saida, 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=campos)

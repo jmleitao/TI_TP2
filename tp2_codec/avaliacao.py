@@ -16,7 +16,7 @@ import tracemalloc
 from pathlib import Path
 
 from common import dat_para_derivacoes, derivacoes_para_dat
-from config import LISTA_DESENVOLVIMENTO, LISTA_TESTE, PASTA_DATASET
+from config import LISTA_DESENVOLVIMENTO, LISTA_TESTE, PASTA_DATASET, resultado
 from pipelines import PIPELINES
 
 CAMPOS = ['pipeline', 'registo', 'bytes_orig', 'bytes_comp', 'cr',
@@ -78,5 +78,5 @@ if __name__ == '__main__':
     a = ap.parse_args()
     lista = LISTA_DESENVOLVIMENTO if a.conjunto == 'desenvolvimento' else LISTA_TESTE
     nomes = Path(lista).read_text().split()
-    avaliar(a.pipelines, nomes, a.dataset, a.saida or f'resultados_{a.conjunto}.csv',
+    avaliar(a.pipelines, nomes, a.dataset, a.saida or resultado(f'resultados_{a.conjunto}.csv'),
             a.repeticoes)

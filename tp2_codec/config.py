@@ -19,6 +19,25 @@ def _procurar(nome):
     return AQUI / nome          # não existe: o erro aparece quando for usado
 
 
+# Pasta onde os scripts escrevem os CSV (e as figuras) e de onde os voltam a ler.
+# Fica separada do código para o zip de entrega ficar limpo.
+PASTA_RESULTADOS = AQUI / 'resultados'
+
+
+def resultado(nome):
+    '''Caminho de um ficheiro de resultados; cria a pasta se ainda não existir.'''
+    PASTA_RESULTADOS.mkdir(exist_ok=True)
+    return PASTA_RESULTADOS / nome
+
+
+def localizar(caminho):
+    '''Para ler: aceita um caminho que exista, senão procura o nome em resultados/.'''
+    c = Path(caminho)
+    if c.exists():
+        return c
+    return PASTA_RESULTADOS / c.name
+
+
 PASTA_DATASET = _procurar('Dataset')
 LISTA_DESENVOLVIMENTO = _procurar('desenvolvimento.txt')
 LISTA_TESTE = _procurar('teste.txt')

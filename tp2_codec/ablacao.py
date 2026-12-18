@@ -35,7 +35,7 @@ import numpy as np
 from coders.aritmetico import AritmeticoAdaptativo
 from coders.golomb_rice import GolombRice
 from common import dat_para_derivacoes, derivacoes_para_dat, desempacotar
-from config import LISTA_DESENVOLVIMENTO, LISTA_TESTE, PASTA_DATASET
+from config import LISTA_DESENVOLVIMENTO, LISTA_TESTE, PASTA_DATASET, resultado
 from estatistica import comparar_par
 from pipelines import Pipeline
 from predictors import PreditorAdaptativoBloco, PreditorFixo
@@ -114,7 +114,7 @@ def main():
           'calculado como completa - variante: positivo = a completa é melhor.\n'
           'cabeç./lateral/corpo = bytes por registo (média); CR s/ovh = CR sem cabeçalho nem '
           'informação lateral.')
-    saida = f'ablacao_{a.conjunto}.csv'
+    saida = resultado(f'ablacao_{a.conjunto}.csv')
     with open(saida, 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=list(linhas[0]))
         w.writeheader()

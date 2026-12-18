@@ -3,11 +3,11 @@
 Uso (na pasta tp2_codec, depois de correrem avaliacao.py, ablacao.py, ...):
     python figuras_relatorio.py
 Entradas (as que não existirem são saltadas):
-    resultados_desenvolvimento.csv   (avaliacao.py)   -> fig_cr_boxplot, fig_cr_custo, fig_qq
+    resultados/resultados_desenvolvimento.csv   (avaliacao.py)   -> fig_cr_boxplot, fig_cr_custo, fig_qq
     resultados_teste.csv             (avaliacao.py)   -> ponto "P4 teste" em fig_cr_custo
     ablacao_desenvolvimento.csv      (ablacao.py)     -> fig_ablacao
     afinacao_p4.csv                  (afinacao.py)    -> fig_afinacao_tb
-Saída: pasta figuras_relatorio/  (coluna simples ~8,6 cm; largura total ~17,8 cm)
+Saída: pasta resultados/figuras/  (coluna simples ~8,6 cm; largura total ~17,8 cm)
 
 Escolhas de design: 1 cor por pipeline (paleta validada para daltonismo), sempre
 com marcador/padrão próprio e nome escrito junto da marca, para se perceber
@@ -24,6 +24,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.ticker import FuncFormatter
 from scipy import stats
+
+from config import PASTA_RESULTADOS
 
 CM = 1 / 2.54
 COL, LARG = 8.6 * CM, 17.8 * CM             # coluna simples / largura total IEEE
@@ -214,13 +216,13 @@ def fig_afinacao_tb(linhas, pasta):
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument('--dev', default='resultados_desenvolvimento.csv')
-    ap.add_argument('--teste', default='resultados_teste.csv')
-    ap.add_argument('--ablacao', default='ablacao_desenvolvimento.csv')
-    ap.add_argument('--afinacao', default='afinacao_p4.csv')
-    ap.add_argument('--saida', default='figuras_relatorio')
+    ap.add_argument('--dev', default=str(PASTA_RESULTADOS / 'resultados_desenvolvimento.csv'))
+    ap.add_argument('--teste', default=str(PASTA_RESULTADOS / 'resultados_teste.csv'))
+    ap.add_argument('--ablacao', default=str(PASTA_RESULTADOS / 'ablacao_desenvolvimento.csv'))
+    ap.add_argument('--afinacao', default=str(PASTA_RESULTADOS / 'afinacao_p4.csv'))
+    ap.add_argument('--saida', default=str(PASTA_RESULTADOS / 'figuras'))
     a = ap.parse_args()
-    Path(a.saida).mkdir(exist_ok=True)
+    Path(a.saida).mkdir(parents=True, exist_ok=True)
     print('Figuras:')
     if Path(a.dev).exists():
         cr, enc = dados_pipelines(ler(a.dev))

@@ -8,7 +8,8 @@ import sys
 from collections import defaultdict
 
 linhas = defaultdict(list)
-with open(sys.argv[1]) as f:
+from config import localizar
+with open(localizar(sys.argv[1])) as f:
     for l in csv.DictReader(f):
         linhas[int(l['pipeline'])].append(l)
 

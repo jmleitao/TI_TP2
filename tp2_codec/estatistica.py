@@ -23,7 +23,8 @@ from scipy import stats
 def ler_cr(caminho_csv):
     '''-> {pipeline: {registo: cr}}'''
     cr = defaultdict(dict)
-    with open(caminho_csv) as f:
+    from config import localizar
+    with open(localizar(caminho_csv)) as f:
         for l in csv.DictReader(f):
             cr[int(l['pipeline'])][l['registo']] = float(l['cr'])
     return cr
