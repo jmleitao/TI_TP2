@@ -1,4 +1,4 @@
-'''Figuras do relatório (IEEE, 2 colunas). Lê os CSV já gerados e escreve PDF + PNG.
+'''Figuras do relatório (IEEE, 2 colunas). Lê os CSV já gerados e escreve PNG.
 
 Uso (na pasta tp2_codec, depois de correrem avaliacao.py, ablacao.py, ...):
     python figuras_relatorio.py
@@ -58,10 +58,10 @@ def ler(caminho):
 
 
 def guardar(fig, pasta, nome):
-    for ext in ('pdf', 'png'):
+    for ext in ('png',):
         fig.savefig(Path(pasta) / f'{nome}.{ext}')
     plt.close(fig)
-    print(f'  {nome}.pdf / .png')
+    print(f'  {nome}.png')
 
 
 def dados_pipelines(linhas):
