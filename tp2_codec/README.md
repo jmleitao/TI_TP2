@@ -26,7 +26,7 @@ Todos os comandos abaixo correm-se **dentro de `tp2_codec/`**.
 ## 2. Código: estrutura
 
 | Ficheiro | Função |
-| --- | --- |
+|---|---|
 | `api.py` | `Encode(entrada, saida)` e `Decode(entrada, saida)` |
 | `encode.py`, `decode.py` | programas de linha de comandos |
 | `pipelines.py` | define as 4 pipelines (preditor + codificador) |
@@ -43,7 +43,7 @@ Todos os comandos abaixo correm-se **dentro de `tp2_codec/`**.
 ### As 4 pipelines
 
 | # | Modelação | Codificação entrópica |
-| --- | --- | --- |
+|---|---|---|
 | P1 | Fixa, ordem 2 | Golomb-Rice, k adaptativo |
 | P2 | Fixa, ordem 2 | LZ77 + Huffman |
 | P3 | Adaptativa por blocos (32 amostras, ordens 0–2) | Golomb-Rice, k adaptativo |
@@ -124,6 +124,7 @@ Lê os CSV anteriores e escreve em `resultados/figuras/` as figuras `fig_afinaca
 - Todos os CSV e figuras vão para a pasta `resultados/` (criada automaticamente; caminho em `config.py`, `PASTA_RESULTADOS`). `resumo.py` e `estatistica.py` procuram aí o ficheiro pelo nome. Uma nova corrida do mesmo script **sobrescreve** o CSV correspondente.
 
 - Todos os parâmetros foram escolhidos só com os registos de desenvolvimento. O teste só se usa no passo 4.6, com a pipeline e os parâmetros já fixos.
-- O CR é `bytes do .dat original / bytes do ficheiro comprimido`, com todo o overhead incluído.
+- O CR é `tamanho em disco do .dat original / tamanho em disco do ficheiro comprimido`, com todo o overhead incluído. Todos os scripts (avaliação, afinação, ablação e comparação com outros compressores) medem ficheiros reais: `avaliacao.py` corre `Encode` e `Decode` sobre ficheiros e só depois mede os tamanhos; os restantes escrevem o resultado num ficheiro temporário e medem-no. Nunca se usam arrays em memória.
 - Os tempos são de Python (mediana de 3 execuções, µs por amostra) e só valem em termos relativos entre pipelines; dependem da máquina, por isso os vossos números podem diferir dos do relatório. Os CR são deterministas e devem coincidir.
 - `avaliacao.py` demora vários minutos (corre em série para medir tempos com fiabilidade). `afinacao.py` e `ablacao.py` também, mas usam vários processos (`--processos N` ajusta).
+- Código escrito com ajuda de um modelo de linguagem (Claude): [**preencher**: indicar aqui, e no relatório, que partes e que todos os autores as compreendem, como pede o enunciado].
