@@ -26,7 +26,7 @@ Todos os comandos abaixo correm-se **dentro de `tp2_codec/`**.
 ## 2. Código: estrutura
 
 | Ficheiro | Função |
-|---|---|
+| --- | --- |
 | `api.py` | `Encode(entrada, saida)` e `Decode(entrada, saida)` |
 | `encode.py`, `decode.py` | programas de linha de comandos |
 | `pipelines.py` | define as 4 pipelines (preditor + codificador) |
@@ -43,7 +43,7 @@ Todos os comandos abaixo correm-se **dentro de `tp2_codec/`**.
 ### As 4 pipelines
 
 | # | Modelação | Codificação entrópica |
-|---|---|---|
+| --- | --- | --- |
 | P1 | Fixa, ordem 2 | Golomb-Rice, k adaptativo |
 | P2 | Fixa, ordem 2 | LZ77 + Huffman |
 | P3 | Adaptativa por blocos (32 amostras, ordens 0–2) | Golomb-Rice, k adaptativo |
@@ -88,8 +88,7 @@ Gera `resultados/resultados_desenvolvimento.csv` (CR, bytes, tempos de codifica�
 
     python afinacao.py --alvo p4
     # 2.ª ronda, à volta dos melhores valores:
-    python afinacao.py --alvo p4 --nc 8 --inc 8 --tb 64 --ord 0,1,2 \
-        --lista-tb 16,32,48,64 --lista-inc 2,4,6,8 --lista-nc 6,8,10
+    python afinacao.py --alvo p4 --nc 8 --inc 8 --tb 64 --ord 0,1,2 --lista-tb 16,32,48,64 --lista-inc 2,4,6,8 --lista-nc 6,8,10
 
 Escreve `resultados/afinacao_p4.csv`. Procura por etapas: primeiro o codificador aritmético (contextos e incremento) e depois o preditor (tamanho do bloco e ordens), e verifica a estabilidade em duas metades aleatórias. Valores finais já definidos por omissão no código: blocos de 32, ordens 0–2, 8 contextos, incremento 8, `RESET = 32`. Para testar rapidamente: `--rapido`.
 
