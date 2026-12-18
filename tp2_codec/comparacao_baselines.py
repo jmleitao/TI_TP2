@@ -34,6 +34,7 @@ from estatistica import comparar_par
 from pipelines import PIPELINES
 
 
+# Tamanho do ficheiro FLAC (2 canais de 16 bits) escrito em disco.
 def comprimir_flac(sf, d0, d1):
     '''Tamanho (bytes) do FLAC de 2 canais de 16 bits (a taxa nominal não afeta a compressão).
     Inclui os cabeçalhos do ficheiro FLAC, tal como o nosso codec inclui os seus.'''
@@ -47,6 +48,7 @@ def comprimir_flac(sf, d0, d1):
         os.remove(caminho)
 
 
+# Compara o codec com gzip, bzip2, LZMA e FLAC, com testes emparelhados e correção de Bonferroni.
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawTextHelpFormatter)

@@ -12,13 +12,16 @@ from coders.lz77_huffman import LZ77Huffman
 from predictors import PreditorAdaptativoBloco, PreditorFixo
 
 
+# Junta um preditor e um codificador entrópico numa pipeline completa (P1 a P4).
 class Pipeline:
+    # Guarda o número, o preditor e o codificador, e compõe o nome.
     def __init__(self, id_pipeline, preditor, codificador):
         self.id = id_pipeline
         self.preditor = preditor
         self.codificador = codificador
         self.nome = f'P{id_pipeline}: {preditor.nome} + {codificador.nome}'
 
+    # Duas derivações -> bytes comprimidos: prediz, codifica os resíduos de cada derivação e empacota tudo.
     def codificar(self, d0, d1):
         '''(derivação 0, derivação 1) como listas de int -> bytes comprimidos.'''
         laterais, corpos = [], []
@@ -28,6 +31,7 @@ class Pipeline:
             corpos.append(self.codificador.codificar(res))
         return empacotar(self.id, len(d0), laterais, corpos)
 
+    # Bytes comprimidos -> duas derivações, invertendo exatamente a codificação.
     def descodificar(self, dados):
         '''bytes comprimidos -> (derivação 0, derivação 1) como listas de int.'''
         _, n, laterais, corpos = desempacotar(dados)

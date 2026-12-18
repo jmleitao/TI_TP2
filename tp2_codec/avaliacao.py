@@ -26,6 +26,7 @@ CAMPOS = ['pipeline', 'registo', 'bytes_orig', 'bytes_comp', 'cr',
           't_enc_us_amostra', 't_dec_us_amostra', 'mem_pico_kb']
 
 
+# Para um registo: mede tempos e memória, e o CR a partir dos ficheiros reais criados por Encode/Decode (com verificação sem perdas).
 def medir_registo(pipeline, caminho, repeticoes=3):
     dados = Path(caminho).read_bytes()
     d0, d1 = dat_para_derivacoes(dados)
@@ -66,6 +67,7 @@ def medir_registo(pipeline, caminho, repeticoes=3):
             'mem_pico_kb': pico / 1024}
 
 
+# Corre as pipelines pedidas em todos os registos e escreve o CSV de resultados.
 def avaliar(ids, nomes, pasta_dataset, saida, repeticoes=3):
     linhas = []
     for i in ids:

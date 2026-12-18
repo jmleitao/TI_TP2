@@ -18,6 +18,7 @@ porque o CR é medido sobre o tamanho do ficheiro comprimido.
 import numpy as np
 
 # --------------------------------------------------------------- varints
+# Acrescenta um inteiro não negativo a `buf` em varint (7 bits por byte; o bit alto indica que há mais bytes).
 def escrever_varint(buf, v):
     '''Acrescenta o inteiro v >= 0 a buf (bytearray), 7 bits por byte.'''
     assert v >= 0
@@ -30,6 +31,7 @@ def escrever_varint(buf, v):
             buf.append(b)
             return
 
+# Lê um varint de `dados` a partir de `pos` e devolve (valor, nova posição).
 def ler_varint(dados, pos):
     '''Devolve (valor, nova_posição).'''
     v, deslocamento = 0, 0
@@ -42,12 +44,15 @@ def ler_varint(dados, pos):
         deslocamento += 7
 
 # ------------------------------------------------------------------ bits
+# Escreve bits um a um para uma sequência de bytes (bits mais significativos primeiro).
 class BitWriter:
+    # Começa com o buffer de bytes e o acumulador de bits vazios.
     def __init__(self):
         self.buf = bytearray()
         self.acc = 0
         self.n = 0
 
+    # Escreve os `nbits` bits menos significativos de `valor`.
     def write(self, valor, nbits):
         '''Escreve os nbits menos significativos de valor (MSB primeiro).'''
         self.acc = (self.acc << nbits) | (valor & ((1 << nbits) - 1))
@@ -57,6 +62,7 @@ class BitWriter:
             self.buf.append((self.acc >> self.n) & 0xFF)
         self.acc &= (1 << self.n) - 1
 
+    # Fecha o último byte com zeros e devolve todos os bytes escritos.
     def bytes(self):
         '''Fecha o fluxo, preenchendo o último byte com zeros.'''
         if self.n:
@@ -65,11 +71,14 @@ class BitWriter:
         return bytes(self.buf)
 
 
+# Lê bits de uma sequência de bytes, pela mesma ordem do BitWriter.
 class BitReader:
+    # Guarda os bytes a ler e põe a posição no início.
     def __init__(self, dados):
         self.dados = dados
         self.pos = 0          # posição em bits
 
+    # Lê `nbits` bits e devolve-os como inteiro (zeros depois do fim dos dados).
     def read(self, nbits):
         '''Lê nbits (MSB primeiro). Depois do fim devolve zeros.'''
         v = 0
@@ -84,14 +93,17 @@ class BitReader:
         return v
 
 # ---------------------------------------------------------------- zigzag
+# Mapeia um inteiro com sinal para um não negativo: 0, -1, 1, -2, 2... -> 0, 1, 2, 3, 4...
 def zigzag(e):
     '''Inteiro com sinal -> inteiro >= 0:  0,-1,1,-2,2 -> 0,1,2,3,4.'''
     return 2 * e if e >= 0 else -2 * e - 1
 
+# Inverso do zigzag: de inteiro não negativo para inteiro com sinal.
 def unzigzag(m):
     return m >> 1 if m % 2 == 0 else -((m + 1) >> 1)
 
 # ------------------------------------------------------------ formato 212
+# Converte os bytes de um .dat (formato 212, 12 bits) nas duas derivações, como listas de inteiros com sinal.
 def dat_para_derivacoes(dados):
     '''bytes de um .dat (formato 212) -> (derivação 0, derivação 1) como listas
     de int. Levanta ValueError se o tamanho não for múltiplo de 3 ou for 0.'''
@@ -104,6 +116,7 @@ def dat_para_derivacoes(dados):
     s1 = np.where(u1 >= 2048, u1 - 4096, u1)
     return s0.tolist(), s1.tolist()
 
+# Inverso de dat_para_derivacoes: reconstrói os bytes do .dat (formato 212) a partir das duas derivações.
 def derivacoes_para_dat(d0, d1):
     '''Inverso de dat_para_derivacoes.'''
     u0 = np.asarray(d0, dtype=np.int32) & 0xFFF
@@ -115,6 +128,7 @@ def derivacoes_para_dat(d0, d1):
     return out.tobytes()
 
 # -------------------------------------------------------------- contentor
+# Monta o ficheiro comprimido: id da pipeline, nº de amostras e, por derivação, a informação lateral e o corpo codificado.
 def empacotar(id_pipeline, n, laterais, corpos):
     '''laterais, corpos: listas com 2 elementos (uma por derivação).'''
     buf = bytearray([id_pipeline])
@@ -127,6 +141,7 @@ def empacotar(id_pipeline, n, laterais, corpos):
         buf += corpos[d]
     return bytes(buf)
 
+# Inverso de empacotar: devolve (id da pipeline, nº de amostras, laterais, corpos).
 def desempacotar(dados):
     '''Inverso de empacotar. Devolve (id_pipeline, n, laterais, corpos).'''
     id_pipeline = dados[0]
@@ -145,6 +160,7 @@ def desempacotar(dados):
     return id_pipeline, n, laterais, corpos
 
 
+# Escreve os bytes comprimidos num ficheiro temporário e devolve o tamanho desse ficheiro em disco (o CR usa ficheiros, não arrays).
 def tamanho_via_ficheiro(dados):
     '''Escreve `dados` (bytes comprimidos) num ficheiro temporário e devolve o tamanho
     DESSE FICHEIRO em disco. É a forma de medir o CR que o enunciado pede: sobre ficheiros

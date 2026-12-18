@@ -32,6 +32,7 @@ MAX_LEN_CODIGO = 15
 
 
 # ---------------------------------------------------------- serialização
+# Converte os resíduos em bytes (zigzag; 1 byte, ou 4 bytes se o valor for >= 255).
 def _serializar(res):
     out = bytearray()
     for e in res:
@@ -44,6 +45,7 @@ def _serializar(res):
     return bytes(out)
 
 
+# Inverso de _serializar: recupera n resíduos dos bytes.
 def _desserializar(dados, n):
     res, i = [], 0
     for _ in range(n):
@@ -58,10 +60,12 @@ def _desserializar(dados, n):
 
 
 # ------------------------------------------------------------------ LZ77
+# LZ77 com janela e cadeia de hash limitadas: devolve a lista de tokens literal (L) ou correspondência (M, comprimento, distância).
 def _lz77(dados):
     '''Lista de tokens: ('L', byte) ou ('M', comprimento, distância).'''
     tokens, tabela, i, n = [], defaultdict(list), 0, len(dados)
 
+    # Regista a posição p na tabela de hash dos 3 bytes que aí começam.
     def inserir(p):
         if p + 3 <= n:
             tabela[dados[p:p + 3]].append(p)
@@ -94,6 +98,7 @@ def _lz77(dados):
 
 
 # --------------------------------------------------------------- Huffman
+# Comprimentos dos códigos de Huffman a partir das frequências (limitados a MAX_LEN_CODIGO).
 def _comprimentos(freq, n_simbolos):
     '''Comprimentos dos códigos de Huffman (0 = símbolo não usado), limitados
     a MAX_LEN_CODIGO (se passar, suaviza as frequências e repete).'''
@@ -126,6 +131,7 @@ def _comprimentos(freq, n_simbolos):
         usados = {s: (f + 1) // 2 for s, f in usados.items()}
 
 
+# Códigos de Huffman canónicos a partir dos comprimentos; só os comprimentos têm de ser guardados.
 def _codigos(comp):
     '''Códigos canónicos: {símbolo: (código, comprimento)}.'''
     codigos, codigo, ant = {}, 0, 0
@@ -137,6 +143,7 @@ def _codigos(comp):
     return codigos
 
 
+# Escreve a tabela de comprimentos (4 bits por símbolo, com contagem de zeros seguidos) no ficheiro: é parte do overhead.
 def _escrever_tabela(bw, comp):
     i = 0
     while i < len(comp):
@@ -152,6 +159,7 @@ def _escrever_tabela(bw, comp):
             i += 1
 
 
+# Inverso de _escrever_tabela.
 def _ler_tabela(br, n_simbolos):
     comp = []
     while len(comp) < n_simbolos:
@@ -163,10 +171,13 @@ def _ler_tabela(br, n_simbolos):
     return comp[:n_simbolos]
 
 
+# Descodifica símbolos de Huffman canónico lendo bit a bit.
 class _Descodificador:
+    # Constrói o mapa (comprimento, código) -> símbolo.
     def __init__(self, comp):
         self.mapa = {(l, c): s for s, (c, l) in _codigos(comp).items()}
 
+    # Lê bits até encontrar um código válido e devolve o símbolo.
     def ler(self, br):
         codigo = l = 0
         while True:
@@ -178,9 +189,11 @@ class _Descodificador:
 
 
 # ------------------------------------------------------------- codificador
+# LZ77 seguido de Huffman canónico (P2).
 class LZ77Huffman(Codificador):
     nome = 'LZ77+Huffman'
 
+    # Serializa, aplica LZ77, calcula os Huffman de literais/comprimentos e de distâncias e escreve tabelas e tokens.
     def codificar(self, res):
         tokens = _lz77(_serializar(res))
 
@@ -215,6 +228,7 @@ class LZ77Huffman(Codificador):
         bw.write(c, l)
         return bw.bytes()
 
+    # Lê as tabelas, descodifica os tokens, repõe as correspondências e desserializa.
     def descodificar(self, dados, n):
         br = BitReader(dados)
         d_lc = _Descodificador(_ler_tabela(br, N_LITCOMP))

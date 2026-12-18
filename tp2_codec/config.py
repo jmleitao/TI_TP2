@@ -11,6 +11,7 @@ AQUI = Path(__file__).resolve().parent             # esta pasta (tp2_codec/)
 RAIZ = AQUI.parent                                 # pasta que contém tp2_codec/
 
 
+# Procura um ficheiro ou pasta em tp2_codec/, na pasta que a contém e na pasta acima.
 def _procurar(nome):
     '''Procura `nome` em tp2_codec/, na pasta que o contém e na pasta acima.'''
     for pasta in (AQUI, RAIZ, RAIZ.parent):
@@ -24,12 +25,14 @@ def _procurar(nome):
 PASTA_RESULTADOS = AQUI / 'resultados'
 
 
+# Caminho de um ficheiro em resultados/ (cria a pasta se for preciso), para escrever CSV e figuras.
 def resultado(nome):
     '''Caminho de um ficheiro de resultados; cria a pasta se ainda não existir.'''
     PASTA_RESULTADOS.mkdir(exist_ok=True)
     return PASTA_RESULTADOS / nome
 
 
+# Para ler: devolve o caminho se existir, senão procura o mesmo nome em resultados/.
 def localizar(caminho):
     '''Para ler: aceita um caminho que exista, senão procura o nome em resultados/.'''
     c = Path(caminho)

@@ -50,15 +50,18 @@ plt.rcParams.update({
 virgula = FuncFormatter(lambda v, _: f'{v:g}'.replace('.', ','))
 
 
+# Formata um número com vírgula decimal.
 def num(v, casas=1):
     return f'{v:.{casas}f}'.replace('.', ',')
 
 
+# Lê um CSV como lista de dicionários.
 def ler(caminho):
     with open(caminho) as f:
         return list(csv.DictReader(f))
 
 
+# Guarda a figura em PNG na pasta e fecha-a.
 def guardar(fig, pasta, nome):
     for ext in ('png',):
         fig.savefig(Path(pasta) / f'{nome}.{ext}')
@@ -66,6 +69,7 @@ def guardar(fig, pasta, nome):
     print(f'  {nome}.png')
 
 
+# Agrupa os CR e os tempos de codificação por pipeline.
 def dados_pipelines(linhas):
     cr, enc = defaultdict(dict), defaultdict(list)
     for l in linhas:
@@ -76,6 +80,7 @@ def dados_pipelines(linhas):
 
 
 # ------------------------------------------------------------------ figuras
+# Figura: distribuição do CR por pipeline (caixas).
 def fig_cr_boxplot(cr, pasta):
     ids = sorted(cr)
     fig, ax = plt.subplots(figsize=(COL, 2.1))
@@ -98,6 +103,7 @@ def fig_cr_boxplot(cr, pasta):
     guardar(fig, pasta, 'fig_cr_boxplot')
 
 
+# Figura: CR em função do tempo de codificação, com o ponto da P4 no teste.
 def fig_cr_custo(cr, enc, pasta, cr_teste=None, enc_teste=None):
     fig, ax = plt.subplots(figsize=(COL, 2.2))
     # (deslocamento em pontos, alinhamento) do rótulo de cada pipeline
@@ -129,6 +135,7 @@ def fig_cr_custo(cr, enc, pasta, cr_teste=None, enc_teste=None):
     guardar(fig, pasta, 'fig_cr_custo')
 
 
+# Figura: perda de CR de cada variante da ablação face à P4 completa.
 def fig_ablacao(linhas, pasta, corte=12.0):
     cr = defaultdict(list)
     desc = {}
@@ -162,6 +169,7 @@ def fig_ablacao(linhas, pasta, corte=12.0):
     guardar(fig, pasta, 'fig_ablacao')
 
 
+# Figura: gráficos Q-Q das diferenças de CR entre pipelines, com o p do Shapiro-Wilk.
 def fig_qq(cr, pasta):
     ids = sorted(cr)
     pares = [(a, b) for i, a in enumerate(ids) for b in ids[i + 1:]]
@@ -186,6 +194,7 @@ def fig_qq(cr, pasta):
     guardar(fig, pasta, 'fig_qq')
 
 
+# Figura: CR em função do tamanho do bloco do preditor.
 def fig_afinacao_tb(linhas, pasta):
     series = defaultdict(dict)
     for l in linhas:
@@ -213,6 +222,7 @@ def fig_afinacao_tb(linhas, pasta):
     guardar(fig, pasta, 'fig_afinacao_tb')
 
 
+# Lê os CSV e gera as figuras do relatório.
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawTextHelpFormatter)

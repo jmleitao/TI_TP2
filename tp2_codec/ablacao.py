@@ -51,6 +51,7 @@ VARIANTES = {
 }
 
 
+# Todas as variantes da ablação para um registo: tamanho do ficheiro e decomposição em cabeçalho, informação lateral e corpo.
 def _medir(args):
     '''Todas as variantes para um registo.'''
     caminho, verificar = args
@@ -71,6 +72,7 @@ def _medir(args):
     return out
 
 
+# Corre a ablação, imprime a tabela com o overhead e os testes estatísticos, e escreve o CSV.
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawTextHelpFormatter)

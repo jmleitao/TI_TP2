@@ -20,6 +20,7 @@ import numpy as np
 from scipy import stats
 
 
+# Lê o CSV de avaliação e devolve {pipeline: {registo: CR}}.
 def ler_cr(caminho_csv):
     '''-> {pipeline: {registo: cr}}'''
     cr = defaultdict(dict)
@@ -30,6 +31,7 @@ def ler_cr(caminho_csv):
     return cr
 
 
+# Compara dois conjuntos de CR emparelhados: Shapiro-Wilk nas diferenças e depois t emparelhado ou Wilcoxon, com tamanho do efeito.
 def comparar_par(a, b, alfa=0.05):
     '''a, b: CR das duas pipelines nos MESMOS registos (mesma ordem).'''
     d = np.asarray(a) - np.asarray(b)
@@ -53,6 +55,7 @@ def comparar_par(a, b, alfa=0.05):
             'teste': teste, 'p': p, 'efeito': efeito, 'tipo_efeito': tipo_efeito}
 
 
+# Teste de Friedman global e comparações par a par com correção de Bonferroni.
 def comparar_todas(cr, alfa=0.05):
     ids = sorted(cr)
     registos = sorted(set.intersection(*[set(cr[i]) for i in ids]))

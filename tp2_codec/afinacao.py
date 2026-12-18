@@ -41,6 +41,7 @@ from pipelines import Pipeline
 from predictors import PreditorAdaptativoBloco
 
 
+# Constrói a pipeline P3 ou P4 com os parâmetros da configuração.
 def _construir(cfg):
     golomb.RESET = cfg['reset']
     pred = PreditorAdaptativoBloco(cfg['tb'], cfg['ordens'])
@@ -49,6 +50,7 @@ def _construir(cfg):
     return Pipeline(3, pred, GolombRice())
 
 
+# Tamanhos (original, comprimido) de um registo, em ficheiros, com a configuração dada.
 def _tamanho(args):
     caminho, cfg = args
     dados = Path(caminho).read_bytes()
@@ -56,6 +58,7 @@ def _tamanho(args):
     return os.path.getsize(caminho), tamanho_via_ficheiro(_construir(cfg).codificar(d0, d1))
 
 
+# Confirma que a ida e volta é exata para um registo com a configuração dada.
 def _verificar(args):
     caminho, cfg = args
     dados = Path(caminho).read_bytes()
@@ -65,6 +68,7 @@ def _verificar(args):
     return derivacoes_para_dat(r0, r1) == dados
 
 
+# CR médio de uma configuração em todos os registos e em cada metade aleatória.
 def avaliar_cfg(pool, caminhos, cfg, metades):
     t = pool.map(_tamanho, [(c, cfg) for c in caminhos])
     cr = [o / c for o, c in t]
@@ -73,6 +77,7 @@ def avaliar_cfg(pool, caminhos, cfg, metades):
             'cr_B': st.mean(cr[i] for i in metades[1])}
 
 
+# Testa uma grelha de configurações, imprime a tabela e regista as linhas para o CSV.
 def varrer(pool, caminhos, metades, base, grelha, nomes, linhas, titulo):
     '''grelha: lista de dicts com as chaves a alterar sobre `base`.'''
     print(f'\n--- {titulo} ---')
@@ -94,6 +99,7 @@ def varrer(pool, caminhos, metades, base, grelha, nomes, linhas, titulo):
     return melhor[0]
 
 
+# Corre a afinação por etapas (codificador e depois preditor) e escreve o CSV.
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawTextHelpFormatter)
