@@ -26,7 +26,7 @@ Todos os comandos abaixo correm-se **dentro de `tp2_codec/`**.
 ## 2. Código: estrutura
 
 | Ficheiro | Função |
-|---|---|
+| --- | --- |
 | `api.py` | `Encode(entrada, saida)` e `Decode(entrada, saida)` |
 | `encode.py`, `decode.py` | programas de linha de comandos |
 | `pipelines.py` | define as 4 pipelines (preditor + codificador) |
@@ -43,7 +43,7 @@ Todos os comandos abaixo correm-se **dentro de `tp2_codec/`**.
 ### As 4 pipelines
 
 | # | Modelação | Codificação entrópica |
-|---|---|---|
+| --- | --- | --- |
 | P1 | Fixa, ordem 2 | Golomb-Rice, k adaptativo |
 | P2 | Fixa, ordem 2 | LZ77 + Huffman |
 | P3 | Adaptativa por blocos (32 amostras, ordens 0–2) | Golomb-Rice, k adaptativo |
